@@ -1,16 +1,32 @@
 package org.firstinspires.ftc.teamcode.Argon.BorrowChecker;
 
+import android.util.Pair;
+
 import org.firstinspires.ftc.teamcode.Argon.Element.Action.Action;
 import org.firstinspires.ftc.teamcode.Argon.Element.Behaviour.Behaviour;
 import org.firstinspires.ftc.teamcode.Argon.Element.Part.Part;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 
 public class BorrowChecker implements IBorrowChecker{
 
-    private LinkedHashMap<Behaviour, HashMap<Action, Part>> connections = new LinkedHashMap<>();
+    private LinkedHashMap<Behaviour, List<HashMap<Action, List<Part>>>> connections = new LinkedHashMap<>();
 
+
+    private Pair<Behaviour, List<Pair<Action, List<Part>>>> getDependencyTree(int depth) {
+
+    }
+    private Pair<Behaviour, List<Action>> getBehaviourActionDependency() {
+
+    }
+    private Pair<Action, List<Part>> getActionPartDependency() {
+
+    }
+    private List<Part> getUsingParts() {
+
+    }
     @Override
     public boolean canUse(Action action, Part part) {
         return false;

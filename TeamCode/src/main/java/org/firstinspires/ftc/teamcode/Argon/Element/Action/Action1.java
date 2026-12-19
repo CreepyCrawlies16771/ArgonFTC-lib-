@@ -9,6 +9,7 @@ public abstract class Action1<P extends Part> extends Action{
     protected P reliantPart;
 
     public Action1(P part) {
+        super(part);
         this.reliantPart = part;
     }
 
