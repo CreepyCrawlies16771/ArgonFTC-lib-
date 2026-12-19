@@ -16,9 +16,23 @@ public enum ErrorType {
     TIMEOUT {
         public boolean validate(Error error) {
             return error.getAction() != null
-                    && error.getDuration() != null;
+                    && error.getElapsedTime() != null;
+        }
+    },
+    DOUBLE_ACTION_ACCESS {
+        public boolean validate(Error error) {
+            return error.getBehaviour() != null
+                    && error.getAction() != null;
+        }
+    },
+    DOUBLE_PART_ACCESS {
+        public boolean validate(Error error) {
+            return error.getAction() != null
+                    && error.getPart() != null;
         }
     };
+
+
 
     public abstract boolean validate(Error error);
 }

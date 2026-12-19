@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.Argon.Errors;
 
 import lombok.Getter;
 
+//TODO
+//Put this where the scheduler will run.
 public class ErrorHandler {
 
     @Getter

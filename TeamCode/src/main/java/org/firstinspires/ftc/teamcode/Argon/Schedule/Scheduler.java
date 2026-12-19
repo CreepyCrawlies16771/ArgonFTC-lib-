@@ -1,11 +1,28 @@
 package org.firstinspires.ftc.teamcode.Argon.Schedule;
 
+import android.util.Pair;
+
+import org.firstinspires.ftc.teamcode.Argon.BorrowChecker.BorrowChecker;
 import org.firstinspires.ftc.teamcode.Argon.Element.Action.Action;
+import org.firstinspires.ftc.teamcode.Argon.Element.Behaviour.Behaviour;
+import org.firstinspires.ftc.teamcode.Argon.Errors.Error;
+import org.firstinspires.ftc.teamcode.Argon.Errors.ErrorType;
 import org.firstinspires.ftc.teamcode.Argon.Lifecycle.State;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Scheduler {
 
-    private Schedule schedule = new Schedule();
+    private final Schedule schedule = new Schedule();
+    private final List<Error> runtimeErrors = new ArrayList<>();
+    private final List<Pair<Behaviour, Action>> actionUsageList = new ArrayList<>();
+
+    private final BorrowChecker borrowChecker;
+
+    public Scheduler(BorrowChecker borrowChecker) {
+        this.borrowChecker = borrowChecker;
+    }
 
 
     public void update() {
@@ -18,7 +35,7 @@ public class Scheduler {
         if(!(updateState == State.FALIURE || updateState == State.SUCCESS)) return;
 
         update.onEnd();
-        if(updateState == State.FALIURE) ReportFailure();
+        if(updateState == State.FALIURE) ReportFailure(update ,getActionCodeLocation());
         schedule.R_pop();
 
     }
@@ -39,15 +56,14 @@ public class Scheduler {
         }
         return null;
     }
-     private void ReportFailure() {
-        StackTraceElement location = getActionCodeLocation();
-
-        if(location != null) {
-            String className = location.getClassName();
-            String methodName = location.getMethodName();
-            String fileName = location.getFileName();
-            int lineNumber = location.getLineNumber();
-        }
+     private void ReportFailure(Action action, StackTraceElement stackTrace) {
+        Error error = new Error.Builder()
+                .setErrorType(ErrorType.ACTION_FAILED)
+                .affectedAction(action)
+                .affectedPart(action.getRequiredParts())
+                .stackTrace(stackTrace)
+                .build();
+        runtimeErrors.add(error);
      }
 
 

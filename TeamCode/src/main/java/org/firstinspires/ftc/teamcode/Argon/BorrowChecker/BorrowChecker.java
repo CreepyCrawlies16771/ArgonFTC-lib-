@@ -5,60 +5,42 @@ import android.util.Pair;
 import org.firstinspires.ftc.teamcode.Argon.Element.Action.Action;
 import org.firstinspires.ftc.teamcode.Argon.Element.Behaviour.Behaviour;
 import org.firstinspires.ftc.teamcode.Argon.Element.Part.Part;
+import org.firstinspires.ftc.teamcode.Argon.Errors.Error;
+import org.firstinspires.ftc.teamcode.Argon.Errors.ErrorType;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
 
-public class BorrowChecker implements IBorrowChecker{
+public class BorrowChecker {
+    private final HashMap<Action, Behaviour> actionPool = new HashMap<>();
+    private final HashMap<Part, Action> partPool = new HashMap<>();
 
-    private LinkedHashMap<Behaviour, List<HashMap<Action, List<Part>>>> connections = new LinkedHashMap<>();
-
-
-    private Pair<Behaviour, List<Pair<Action, List<Part>>>> getDependencyTree(int depth) {
-
-    }
-    private Pair<Behaviour, List<Action>> getBehaviourActionDependency() {
-
-    }
-    private Pair<Action, List<Part>> getActionPartDependency() {
-
-    }
-    private List<Part> getUsingParts() {
-
-    }
-    @Override
-    public boolean canUse(Action action, Part part) {
-        return false;
+    public boolean isActionAvailable(Action action) {
+        return actionPool.containsKey(action);
     }
 
-    @Override
-    public boolean running(Action action) {
-        return false;
+    public Pair<Error,Action> takeActionOwnership(Action action, Behaviour behaviour) {
+        if(!actionPool.containsKey(action)) {
+            actionPool.put(action, null);
+        }
+
+        if(isActionAvailable(action)) {
+            actionPool.replace(action, behaviour);
+            return new Pair<>(null, action);
+        } else {
+            Error error = new Error.Builder()
+                    .affectedAction(action)
+                    .affectedBehaviour(behaviour)
+                    .setErrorType(ErrorType.DOUBLE_ACTION_ACCESS)
+                    .build();
+            return new Pair<>(error, null);
+        }
     }
 
-    @Override
-    public void addDependency(Behaviour behaviour, Action action, Part part) {
-
+    public void releaseActionOwnership(Action action, Behaviour behaviour) {
+        if(actionPool.containsValue(behaviour)) {
+            actionPool.replace(action, behaviour, null);
+        }
     }
 
-    @Override
-    public boolean checkDependency(Behaviour behaviour, Action action) {
-        return false;
-    }
 
-    @Override
-    public boolean checkDependency(Action action, Part part) {
-        return false;
-    }
-
-    @Override
-    public Behaviour getBehavUsages(Action action) {
-        return null;
-    }
-
-    @Override
-    public Part getPartUsages(Action action) {
-        return null;
-    }
 }
