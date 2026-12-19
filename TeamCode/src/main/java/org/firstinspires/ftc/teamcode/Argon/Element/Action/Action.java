@@ -19,6 +19,9 @@ public abstract class Action {
     private long startTime;
     private long endTime;
 
+    @Getter
+    private boolean releaseMe = false;
+
     private boolean started;
     private boolean ended;
 
@@ -61,5 +64,6 @@ public abstract class Action {
 
     public void onEnd() {
         stopTimer();
+        releaseMe = true;
     }
 }

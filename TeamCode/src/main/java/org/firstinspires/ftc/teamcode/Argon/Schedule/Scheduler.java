@@ -25,6 +25,8 @@ public class Scheduler {
     }
 
 
+
+
     public void update() {
         //Add the next waiting action into the running queue
         if(!schedule.ActionAvaliable()) return;
@@ -36,6 +38,13 @@ public class Scheduler {
 
         update.onEnd();
         if(updateState == State.FALIURE) ReportFailure(update ,getActionCodeLocation());
+
+        if(update.isReleaseMe()) borrowChecker.releaseActionOwnership(update, );
+
+
+
+
+
         schedule.R_pop();
 
     }

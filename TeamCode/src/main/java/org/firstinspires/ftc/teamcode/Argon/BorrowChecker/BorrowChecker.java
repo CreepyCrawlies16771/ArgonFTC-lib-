@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.Argon.Errors.ErrorType;
 import org.firstinspires.ftc.teamcode.Argon.Robot.Robot;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +18,7 @@ public class BorrowChecker {
     private final HashMap<Part, Action> partPool = new HashMap<>();
 
     public boolean isActionAvailable(Action action) {
-            return actionPool.get(action) == null;
-
+            return actionPool.containsKey(action) && actionPool.get(action) == null;
     }
 
     /***
@@ -63,7 +63,7 @@ public class BorrowChecker {
         if(!partPool.containsKey(part)){
             return new BorrowResult<>(new Error.Builder()
                     .setErrorType(ErrorType.UNREGISTERED_PART)
-                    .affectedPart(new ArrayList<Part>(){{add(part);}})
+                    .affectedPart(Collections.singletonList(part))
                     .affectedAction(action)
                     .build()
                     ,null);
@@ -75,7 +75,7 @@ public class BorrowChecker {
         } else {
             Error error = new Error.Builder()
                     .affectedAction(action)
-                    .affectedPart(new ArrayList<Part>(){{add(part);}})
+                    .affectedPart(Collections.singletonList(part))
                     .setErrorType(ErrorType.DOUBLE_PART_ACCESS)
                     .build();
             return new BorrowResult<>(error, null);
