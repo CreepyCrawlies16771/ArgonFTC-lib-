@@ -13,6 +13,7 @@ import lombok.Getter;
 
 public abstract class Action {
 
+
     @Getter
     private final List<Part> requiredParts;
 

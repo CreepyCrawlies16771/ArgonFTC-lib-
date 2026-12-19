@@ -1,12 +1,11 @@
+
 package org.firstinspires.ftc.teamcode.Argon.Schedule;
 
-import android.util.Pair;
-
 import org.firstinspires.ftc.teamcode.Argon.BorrowChecker.BorrowChecker;
+import org.firstinspires.ftc.teamcode.Argon.BorrowChecker.BorrowResult;
 import org.firstinspires.ftc.teamcode.Argon.Element.Action.Action;
-import org.firstinspires.ftc.teamcode.Argon.Element.Behaviour.Behaviour;
+import org.firstinspires.ftc.teamcode.Argon.Element.Part.Part;
 import org.firstinspires.ftc.teamcode.Argon.Errors.Error;
-import org.firstinspires.ftc.teamcode.Argon.Errors.ErrorType;
 import org.firstinspires.ftc.teamcode.Argon.Lifecycle.State;
 
 import java.util.ArrayList;
@@ -16,7 +15,6 @@ public class Scheduler {
 
     private final Schedule schedule = new Schedule();
     private final List<Error> runtimeErrors = new ArrayList<>();
-    private final List<Pair<Behaviour, Action>> actionUsageList = new ArrayList<>();
 
     private final BorrowChecker borrowChecker;
 
@@ -24,59 +22,82 @@ public class Scheduler {
         this.borrowChecker = borrowChecker;
     }
 
-
-
-
     public void update() {
-        //Add the next waiting action into the running queue
-        if(!schedule.ActionAvaliable()) return;
-        schedule.R_next();
 
-        Action update = schedule.R_updateNext();
-        State updateState = update.onUpdate();
-        if(!(updateState == State.FALIURE || updateState == State.SUCCESS)) return;
+        // Try to admit one waiting Action.
+        if (schedule.ActionAvailable()) {
 
-        update.onEnd();
-        if(updateState == State.FALIURE) ReportFailure(update ,getActionCodeLocation());
+            Action next = schedule.peekNextAction();
+            List<Part> acquiredParts = new ArrayList<>();
+            boolean acquiredAll = true;
 
-        if(update.isReleaseMe()) borrowChecker.releaseActionOwnership(update, );
+            // Acquire every required Part before starting the Action.
+            for (Part part : next.getRequiredParts()) {
 
+                BorrowResult<Error, Part> result =
+                        borrowChecker.takePartOwnerShip(part, next);
 
+                if (result.getFirst() != null) {
+                    runtimeErrors.add(result.getFirst());
+                    acquiredAll = false;
+                    break;
+                }
 
+                acquiredParts.add(part);
+            }
 
-
-        schedule.R_pop();
-
-    }
-
-    private static StackTraceElement getActionCodeLocation() {
-        StackTraceElement[] traceElements =
-                Thread.currentThread().getStackTrace();
-        for(StackTraceElement element : traceElements) {
-           try{
-               Class<?> clazz = Class.forName(element.getClassName());
-               if(Action.class.isAssignableFrom(clazz)
-                    && clazz != Action.class) {
-                    return element;
-               }
-           } catch (ClassNotFoundException ignored) {
-
-           }
+            // Roll back partial ownership if acquisition failed.
+            if (!acquiredAll) {
+                for (Part part : acquiredParts) {
+                    borrowChecker.releasePartOwnership(part, next);
+                }
+            } else {
+                // Moves the Action into the running queue and calls onInit().
+                schedule.R_next();
+            }
         }
-        return null;
+
+        // Update a running Action, even if no waiting Actions exist.
+        Action update = schedule.R_updateNext();
+
+        if (update == null) {
+            return;
+        }
+
+        State updateState = update.onUpdate();
+
+        // Keep the Action running if it hasn't finished.
+        if (updateState != State.FALIURE &&
+                updateState != State.SUCCESS) {
+            return;
+        }
+
+        // Finish the Action.
+        update.onEnd();
+
+        if (updateState == State.FALIURE) {
+            ReportFailure(update);
+        }
+
+        // Release its Parts only when requested by the Action.
+        if (update.isReleaseMe()) {
+            for (Part part : update.getRequiredParts()) {
+                borrowChecker.releasePartOwnership(part, update);
+            }
+        }
+
+        schedule.R_pop(update);
     }
-     private void ReportFailure(Action action, StackTraceElement stackTrace) {
+
+    private void ReportFailure(Action action) {
         Error error = new Error.Builder()
-                .setErrorType(ErrorType.ACTION_FAILED)
+                .setErrorType(
+                        org.firstinspires.ftc.teamcode.Argon.Errors.ErrorType.ACTION_FAILED
+                )
                 .affectedAction(action)
                 .affectedPart(action.getRequiredParts())
-                .stackTrace(stackTrace)
                 .build();
+
         runtimeErrors.add(error);
-     }
-
-
-
-
-
+    }
 }

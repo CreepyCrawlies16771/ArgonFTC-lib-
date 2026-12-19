@@ -23,10 +23,21 @@ public class Schedule {
         nonRunningList.add(action);
     }
 
-    public boolean ActionAvaliable() {
+    public boolean ActionAvailable() {
         return !nonRunningList.isEmpty();
     }
 
+    public boolean isNonRunningListEmpty() {
+        return nonRunningList.isEmpty();
+    }
+
+    public Action peekNextAction() {
+        if (nonRunningList.isEmpty()) {
+            return null;
+        }
+
+        return nonRunningList.get(0);
+    }
     public Action getTopAction() {
         if (nonRunningList.isEmpty()) return null;
         return nonRunningList.get(0);
@@ -59,15 +70,9 @@ public class Schedule {
         action.onInit();
     }
 
-    public void R_pop() {
-        Action lastAction = null;
-
-        for (Action action : runningList.keySet()) {
-            lastAction = action;
-        }
-
-        if (lastAction != null) {
-            runningList.remove(lastAction);
+    public void R_pop(Action action) {
+        if (action != null) {
+            runningList.remove(action);
         }
     }
 
@@ -97,5 +102,15 @@ public class Schedule {
     public List<Action> popNextTaskedActions() {
         if (scheduledTasks.isEmpty()) return null;
         return scheduledTasks.remove(0).second;
+    }
+
+    public Behaviour getNextTaskedBehaviour() {
+        if (scheduledTasks.isEmpty()) return null;
+        return scheduledTasks.get(0).first;
+    }
+
+    public Behaviour popNextTaskedBehaviour() {
+        if (scheduledTasks.isEmpty()) return null;
+        return scheduledTasks.remove(0).first;
     }
 }
