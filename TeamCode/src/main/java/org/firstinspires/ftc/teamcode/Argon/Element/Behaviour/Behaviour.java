@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Argon.Element.Behaviour;
 import android.util.Pair;
 
 import org.firstinspires.ftc.teamcode.Argon.BorrowChecker.BorrowChecker;
+import org.firstinspires.ftc.teamcode.Argon.BorrowChecker.BorrowResult;
 import org.firstinspires.ftc.teamcode.Argon.Element.Action.Action;
 import org.firstinspires.ftc.teamcode.Argon.Errors.Error;
 
@@ -18,8 +19,8 @@ public abstract class Behaviour {
         this.borrowCheckerInstance = borrowChecker;
     }
     public void call(Action action) {
-        Pair<Error, Action> result = borrowCheckerInstance.takeActionOwnership(action, this);
-        if(result.first != null) return;
-        actions.add(result.second);
+        BorrowResult<Error, Action> result = borrowCheckerInstance.takeActionOwnership(action, this);
+        if(result.getFirst() != null) return;
+        actions.add(result.getSecond());
     }
 }

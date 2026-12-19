@@ -30,6 +30,11 @@ public enum ErrorType {
             return error.getAction() != null
                     && error.getPart() != null;
         }
+    },
+    UNREGISTERED_PART {
+        public boolean validate(Error error) {
+            return error.getPart() != null;
+        }
     };
 
 
